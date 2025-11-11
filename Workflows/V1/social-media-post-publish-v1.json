@@ -1,0 +1,1184 @@
+{
+  "name": "Social Media Post Creation-V1/ Post-Social Media",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "approve-post",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1888,
+        -320
+      ],
+      "id": "15c27d0b-7b51-448e-9ebc-eef9d7c33845",
+      "name": "Webhook",
+      "webhookId": "4128ab8e-5e22-485c-b4f2-fa9df3bdb83c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "affaf81a-7342-4e0d-b0e5-37fda16b8946",
+              "leftValue": "={{$json.query.action}}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1408,
+        -320
+      ],
+      "id": "e0499a40-c13d-4dfd-8135-780f8840532b",
+      "name": "Approval check"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        -96
+      ],
+      "id": "6ac298ee-9eea-4a98-b718-e2cc3fcc2363",
+      "name": "Wait",
+      "webhookId": "3f5e2fa3-1b48-406a-9d5c-ef57ba19d578"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.query.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -688,
+        112
+      ],
+      "id": "e6a67df4-df22-4653-89ae-a5159b644832",
+      "name": "Get AI Generated Image"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -80
+      ],
+      "id": "af0e2475-78d8-4080-ad9c-9155eba32ca9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "NNS4axcxFNvWAM71",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HrgA0fCO_9B9COuBuK8li5WsCV2GqxsJwev6Pqsg4E8",
+          "mode": "list",
+          "cachedResultName": "CTRL ALT FEEL - Character Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HrgA0fCO_9B9COuBuK8li5WsCV2GqxsJwev6Pqsg4E8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Characters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HrgA0fCO_9B9COuBuK8li5WsCV2GqxsJwev6Pqsg4E8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "character_name",
+              "lookupValue": "={{ $json.query.characterName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1376,
+        48
+      ],
+      "id": "1c9119da-80fa-4ce8-b755-c2efba882622",
+      "name": "Get Character(design) infos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y5kB2NOknWMtv0tq",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/17841475317282076/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $('Webhook').item.json.query.imageUrl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Generate Caption-AI Agent').item.json.output }}"
+            },
+            {
+              "name": "access_token",
+              "value": "EAAShCpJf5GYBPui1vw8ZBilQvH2nGZCC3FPZC95hZBGdcLiJ6dWxECLJINihmn4ZC4NQB2ZApCawHB8R7S2bsZADtDpXFrETB3uBkVjKClm2MSZBd2cnscCxTdp2MdZCvjWoetlR7gZCQV4bAPbi23fKCzezk6czvscqSqElMFN7TLIpfotHshvEJJNETr0BTORDZCFjQZDZD"
+            },
+            {
+              "name": "location_id",
+              "value": "198199243549578"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -432,
+        -96
+      ],
+      "id": "c3172b58-698b-4849-a75b-c43c74c12a9c",
+      "name": "Instagram-Social Media Upload"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        336
+      ],
+      "id": "13fc882b-e160-47c0-bb4e-cc410c6321dd",
+      "name": "Wait1",
+      "webhookId": "3f5e2fa3-1b48-406a-9d5c-ef57ba19d578"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a creative social media copywriter for CTRL ALT FEEL, a Gen Z t-shirt brand.\n\nCHARACTER INFO:\nName: {{ $json.character_name }}\nStory: {{ $json.character_story }}\nVibe: {{ $json.vibe }}\nTheme: {{ $('Webhook').item.json.query.theme }}\nImagaUrl: {{ $('Approval check').item.json.query.imageUrl }}\n\nTASK:\nWrite an engaging Instagram/Facebook caption for this character.\n\nREQUIREMENTS:\n- Capture the character's emotional essence and story\n- Match the dark edgy alternative vibe\n- Be conversational and relatable to Gen Z\n- Include call-to-action (shop now, link in bio)\n- 150-200 characters max\n- NO hashtags (we'll add them separately)\n- Minimal emojis (only if natural)\n\nTONE: Authentic, melancholic, nostalgic, poetic but not cheesy.\n\nReturn ONLY the caption text, nothing else.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -928,
+        -320
+      ],
+      "id": "c2a3d949-41de-4f58-814c-979a15e2ba19",
+      "name": "Generate Caption-AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appFv0VUdYODTaZfp",
+          "mode": "list",
+          "cachedResultName": "N8N Social Media Post-CAF",
+          "cachedResultUrl": "https://airtable.com/appFv0VUdYODTaZfp"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblE7vtdutP9fm8Tm",
+          "mode": "list",
+          "cachedResultName": "Imported table",
+          "cachedResultUrl": "https://airtable.com/appFv0VUdYODTaZfp/tblE7vtdutP9fm8Tm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "approval_status": "={{$json.query.action}}",
+            "ai_generated_image_url": "={{ $json.query.imageUrl }}"
+          },
+          "matchingColumns": [
+            "ai_generated_image_url"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "character_name",
+              "displayName": "character_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_trigger",
+              "displayName": "source_trigger",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "original_image_url",
+              "displayName": "original_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "selected_theme",
+              "displayName": "selected_theme",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ai_generated_image_url",
+              "displayName": "ai_generated_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption_text",
+              "displayName": "caption_text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approved_by_email",
+              "displayName": "approved_by_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejection_reason",
+              "displayName": "rejection_reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "published_platforms",
+              "displayName": "published_platforms",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "instagram_post_url",
+              "displayName": "instagram_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "facebook_post_url",
+              "displayName": "facebook_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tiktok_post_url",
+              "displayName": "tiktok_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow_execution_id",
+              "displayName": "workflow_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -1840,
+        48
+      ],
+      "id": "0f34a037-2504-42dd-abf1-21cb92650e1a",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FZj1sNViTm7xLEKk",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appFv0VUdYODTaZfp",
+          "mode": "list",
+          "cachedResultName": "N8N Social Media Post-CAF",
+          "cachedResultUrl": "https://airtable.com/appFv0VUdYODTaZfp"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblE7vtdutP9fm8Tm",
+          "mode": "list",
+          "cachedResultName": "Imported table",
+          "cachedResultUrl": "https://airtable.com/appFv0VUdYODTaZfp/tblE7vtdutP9fm8Tm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ai_generated_image_url": "={{ $('Webhook').item.json.query.imageUrl }}",
+            "caption_text": "={{ $('Generate Caption-AI Agent').item.json.output }}",
+            "instagram_post_url": "={{ $('Instagram-Social Media Upload').item.json.id }}",
+            "facebook_post_url": "={{ $json.id }}",
+            "published_at": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "ai_generated_image_url"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "character_name",
+              "displayName": "character_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "source_trigger",
+              "displayName": "source_trigger",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "original_image_url",
+              "displayName": "original_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "selected_theme",
+              "displayName": "selected_theme",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ai_generated_image_url",
+              "displayName": "ai_generated_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption_text",
+              "displayName": "caption_text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "approved_by_email",
+              "displayName": "approved_by_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejection_reason",
+              "displayName": "rejection_reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "published_platforms",
+              "displayName": "published_platforms",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "instagram_post_url",
+              "displayName": "instagram_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "facebook_post_url",
+              "displayName": "facebook_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tiktok_post_url",
+              "displayName": "tiktok_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow_execution_id",
+              "displayName": "workflow_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        256,
+        112
+      ],
+      "id": "ce3f3dd5-2c08-431a-ad47-19b35dc5ecb7",
+      "name": "Update record1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FZj1sNViTm7xLEKk",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/17841475317282076/media_publish",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "image_url",
+              "value": "={{ $('Webhook').item.json.query.imageUrl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Get AI Generated Image').item.json.output }}"
+            },
+            {
+              "name": "access_token",
+              "value": "EAAShCpJf5GYBPui1vw8ZBilQvH2nGZCC3FPZC95hZBGdcLiJ6dWxECLJINihmn4ZC4NQB2ZApCawHB8R7S2bsZADtDpXFrETB3uBkVjKClm2MSZBd2cnscCxTdp2MdZCvjWoetlR7gZCQV4bAPbi23fKCzezk6czvscqSqElMFN7TLIpfotHshvEJJNETr0BTORDZCFjQZDZD"
+            },
+            {
+              "name": "location_id",
+              "value": "198199243549578"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "ef43d503-eb77-4cb7-ae65-dde35d27567e",
+      "name": "Instagram-Social Media Post Publish"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/714592535063933/photos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Webhook').item.json.query.imageUrl }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "access_token",
+              "value": "EAAShCpJf5GYBPui1vw8ZBilQvH2nGZCC3FPZC95hZBGdcLiJ6dWxECLJINihmn4ZC4NQB2ZApCawHB8R7S2bsZADtDpXFrETB3uBkVjKClm2MSZBd2cnscCxTdp2MdZCvjWoetlR7gZCQV4bAPbi23fKCzezk6czvscqSqElMFN7TLIpfotHshvEJJNETr0BTORDZCFjQZDZD"
+            },
+            {
+              "name": "published",
+              "value": "false"
+            },
+            {
+              "name": "place",
+              "value": "198199243549578"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -416,
+        336
+      ],
+      "id": "8d77f30d-5a30-4e70-86fc-01437a967146",
+      "name": "Facebook-Social Media Upload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/714592535063933/photos",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "photo_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "url",
+              "value": "={{ $('Webhook').item.json.query.imageUrl }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $('Get AI Generated Image').item.json.output }}"
+            },
+            {
+              "name": "access_token",
+              "value": "EAAShCpJf5GYBPui1vw8ZBilQvH2nGZCC3FPZC95hZBGdcLiJ6dWxECLJINihmn4ZC4NQB2ZApCawHB8R7S2bsZADtDpXFrETB3uBkVjKClm2MSZBd2cnscCxTdp2MdZCvjWoetlR7gZCQV4bAPbi23fKCzezk6czvscqSqElMFN7TLIpfotHshvEJJNETr0BTORDZCFjQZDZD"
+            },
+            {
+              "name": "published",
+              "value": "true"
+            },
+            {
+              "name": "place",
+              "value": "198199243549578"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        32,
+        336
+      ],
+      "id": "5329b4c2-bdbd-449b-8c2f-690563ca7689",
+      "name": "Facebook-Social Media Post Publish"
+    },
+    {
+      "parameters": {
+        "content": "Trigger & Approval Check \nWebhook Trigger & Approval Validation",
+        "height": 944,
+        "width": 896,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1952,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "91dc9c2e-8c7b-43c3-9802-40ccf4f97c23",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "AI Caption Generation\nGenerates platform-optimized social media caption using Google Gemini with character context and retrieves AI-generated image",
+        "height": 944,
+        "width": 512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1056,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "619edb7e-6c0c-4362-a3f2-9d6012c01d23",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Instagram Publishing\nUploads image to Instagram, waits for media processing, and publishes final post with generated caption",
+        "height": 336,
+        "width": 752,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "25c53aac-1fb7-47cc-81a1-2664a6472b31",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Facebook Multi-Post Publishing \n Uploads image to Facebook, waits for media processing, and publishes post with caption to Facebook page",
+        "height": 384,
+        "width": 752
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "eb514d4c-21e3-4aac-8cc7-49c6f6c3509d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "Database Status Update\nUpdates Airtable record with \"published\" status after successful multi-platform posting",
+        "height": 720,
+        "width": 336,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        208,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "0a1f7638-4cfc-4b05-952c-2a14ece60c93",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "berkaycann.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "accept-encoding": "gzip, br",
+            "accept-language": "en-US,en;q=0.9,tr;q=0.8",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2a02:8109:dc86:b500:7108:cff4:7631:dde8",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "9929dca9e05be51b-TXL",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "cookie": "rl_page_init_referrer=RudderEncrypt%3AU2FsdGVkX1%2FntzfYuZwqA8vd0Yagzu%2B0xyySuxj8awE%3D; rl_page_init_referring_domain=RudderEncrypt%3AU2FsdGVkX18OSqu4iBhMTA%2BXxutEavWUXkIQ%2FUdhT4A%3D; _ga=GA1.1.1631297141.1758240558; _fbp=fb.1.1758240557714.570320687266662576; _ga_0SC4FF2FH9=GS2.1.s1760971446$o9$g0$t1760971446$j60$l0$h0; rl_anonymous_id=RudderEncrypt%3AU2FsdGVkX1%2BsifHoVtAq65N7fyfEF%2FSSL36M3dTm6xo0X4CyckInrdQPln8ZHdl746msIRsOp3nw4eryEQOn6Q%3D%3D; rl_user_id=RudderEncrypt%3AU2FsdGVkX1%2Bkuv35p0zeUVVJ9615oSemSlWLvQ0sCeyccPgc%2BvIUKO49VScrjVrXLEN9ZPIOSlRzLCKoLjnsXyXfApJ9NhKfwgCA6%2F9u4pidqC6ZbWrKQoLGpTFM6RA0sYhvRKPYOJf3Wtjm1Zv1wrk4gSV8X9dhSEyURQxUOls%3D; rl_trait=RudderEncrypt%3AU2FsdGVkX19dT50HpK3e9baxsXtgnpOtH%2Fa4mpALZEpvIWFlaAMaF6zN6xFVvu7%2BPu%2Br0HRPdJxCGTncbDpIrMRlMFzcsHUdM%2BvCVPrqEmuH7eRgJUxFFL1DcPJJZ9dFSj40x9PftZNDWc36gbg4zm2QOnZNsW8vL%2BW68SCV1XU%3D; n8n_anonymous_id=093fa1e1-05c6-480d-9517-7f5d2d7d05a6; rl_session=RudderEncrypt%3AU2FsdGVkX1%2Bh%2FdP8splhOrv7WKfWtsWFNYptUxmWg4jvCbbm9PpW24qPTb5wLHoAwS3AnC1TNyFRQDw9FNMVouX19VCowsrKK3repZR0buJdTAetsOu7xKKW4GopcOFmxwV1kO9K8htJ4YKvM2v%2Bmw%3D%3D; ph_phc_4URIAm1uYfJO7j8kWSe0J8lc8IqnstRLS7Jx8NcakHo_posthog=%7B%22distinct_id%22%3A%2207a6767757273069f0a582916e3c57f8190196d81fe9eb37ed92ada5e69b4db8%233dd3936a-cac5-403a-b9bf-d1651bc53b40%22%2C%22%24sesid%22%3A%5Bnull%2Cnull%2Cnull%5D%2C%22%24epp%22%3Atrue%2C%22%24initial_person_info%22%3A%7B%22r%22%3A%22%24direct%22%2C%22u%22%3A%22https%3A%2F%2Fberkaycann.app.n8n.cloud%2F%22%7D%7D",
+            "priority": "u=0, i",
+            "sec-ch-ua": "\"Google Chrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "document",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-user": "?1",
+            "upgrade-insecure-requests": "1",
+            "x-browser-channel": "stable",
+            "x-browser-copyright": "Copyright 2025 Google LLC. All rights reserved.",
+            "x-browser-validation": "AGaxImjg97xQkd0h3geRTArJi8Y=",
+            "x-browser-year": "2025",
+            "x-forwarded-for": "2a02:8109:dc86:b500:7108:cff4:7631:dde8, 104.23.199.165",
+            "x-forwarded-host": "berkaycann.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-58-84cbd975f7-s8sd9",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2a02:8109:dc86:b500:7108:cff4:7631:dde8"
+          },
+          "params": {},
+          "query": {
+            "action": "approve",
+            "imageUrl": "https://v3b.fal.media/files/b/koala/HBG7EyRTliY4kEC4k_b2S.jpg",
+            "characterName": "Karmabyte",
+            "theme": "Brooklyn Rooftop Sunset"
+          },
+          "body": {},
+          "webhookUrl": "https://berkaycann.app.n8n.cloud/webhook/approve-post",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Approval check": {
+      "main": [
+        [
+          {
+            "node": "Get Character(design) infos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Instagram-Social Media Post Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get AI Generated Image": {
+      "main": [
+        [
+          {
+            "node": "Instagram-Social Media Upload",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook-Social Media Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Approval check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Caption-AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Character(design) infos": {
+      "main": [
+        [
+          {
+            "node": "Generate Caption-AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram-Social Media Upload": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Facebook-Social Media Post Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Caption-AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get AI Generated Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        []
+      ]
+    },
+    "Instagram-Social Media Post Publish": {
+      "main": [
+        [
+          {
+            "node": "Update record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook-Social Media Upload": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook-Social Media Post Publish": {
+      "main": [
+        [
+          {
+            "node": "Update record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "491e794f-097a-4e9d-abd2-8ccd71ee986e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "07a6767757273069f0a582916e3c57f8190196d81fe9eb37ed92ada5e69b4db8"
+  },
+  "id": "Ybf2ZCh0x4SSJVsH",
+  "tags": []
+}
